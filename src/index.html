@@ -167,7 +167,7 @@
 
   <section id="lunigiana">
     <div>
-      <h2>Pontremoli<br><span class="nowrap glow">— The Place To Be<sup>™</sup></span></h2>
+      <h2>Pontremoli<br><span class="nowrap glow">«The Place To Be<sup>™</sup>»</span></h2>
       <p class="prose">Un borgo di torri e ponti medievali nel cuore della Lunigiana: community, coworking, natura, eventi e servizi, tutto a portata di piedi.||A town of medieval towers and bridges in the heart of Lunigiana: community, coworking, nature, events and services, all within walking distance. <a class="nowrap" href="pontremoli.html">Scopri di più||Find out more</a></p>
     </div>
     <figure><img src="img/dove-finestra.webp" alt="Uno scorcio di Pontremoli da una finestra||A glimpse of Pontremoli from a window"></figure>
@@ -186,21 +186,15 @@
             <a href="https://www.youtube.com/@StartWorkingPontremoliAPS" aria-label="YouTube"><svg aria-hidden="true"><use href="img/socials.svg#youtube"/></svg></a>
           </span></p>
         <p>Ancora meglio per e-mail:||Even better by email:<br><a href="mailto:info@start-working.it">info@start-working.it</a></p>
-        <p>Oppure usa questa cartolina!||Or use this postcard!</p>
+        <p>Oppure scrivici una lettera!||Or write us a letter!</p>
       </div>
     </div>
-    <!-- The contact form is the back of a postcard; "Spedisci" postmarks it and sends it off (FormSubmit) -->
+    <!-- The contact form is a letter; "Spedisci" postmarks it and sends it off (FormSubmit) -->
     <form id="form" action="https://formsubmit.co/info@start-working.it" method="post">
       <input type="hidden" name="_subject" value="Nuovo messaggio dal sito Start Working">
       <input type="hidden" name="_template" value="table">
       <input type="text" name="_honey" hidden tabindex="-1" autocomplete="off">
-      <div class="postcard">
-        <div>
-          <b>Ciao Start Working,||Hi Start Working,</b>
-          <textarea name="message" required aria-label="Il tuo messaggio||Your message" placeholder="Vi scrivo perché…||I'm writing because…"></textarea>
-          <input name="name" required autocomplete="name" spellcheck="false" aria-label="Il tuo nome||Your name" placeholder="Il tuo nome">
-          <input name="email" type="email" required autocomplete="email" spellcheck="false" aria-label="La tua email||Your email" placeholder="La tua email">
-        </div>
+      <div class="letter">
         <address>
           <div class="franking" aria-hidden="true">
             <div class="stamp"><div>SINCE 2020<img src="img/favicon.svg" alt="">PONTREMOLI</div></div>
@@ -226,6 +220,12 @@
           </div>
           <span>Start Working Pontremoli APS</span><span>Via Piagnaro, 5</span><span>54027 Pontremoli (MS)</span><span>Italia||Italy</span>
         </address>
+        <div>
+          <b>Ciao Start Working,||Hi Start Working,</b>
+          <textarea name="message" required aria-label="Il tuo messaggio||Your message" placeholder="Vi scrivo perché…||I'm writing because…"></textarea>
+          <input name="name" required autocomplete="name" spellcheck="false" aria-label="Il tuo nome||Your name" placeholder="Il tuo nome">
+          <input name="email" type="email" required autocomplete="email" spellcheck="false" aria-label="La tua email||Your email" placeholder="La tua email">
+        </div>
       </div>
       <div class="send">
         <button class="btn" type="submit">Spedisci||Send it</button>
@@ -233,7 +233,7 @@
         <p>Qui trovi la nostra||Here you'll find our <a class="link" href="privacy.html">Privacy Policy</a>.</p>
       </div>
     </form>
-    <div class="prose" id="thanks" hidden><h3>Cartolina spedita!||Postcard sent!</h3><p>Grazie! Abbiamo ricevuto il tuo messaggio e ti risponderemo presto.||Thank you! We've got your message and we'll get back to you soon, in person.</p><button class="btn ghost" id="again">Scrivi un'altra cartolina||Write another postcard</button></div>
+    <div class="prose" id="thanks" hidden><h3>Lettera spedita!||Letter sent!</h3><p>Grazie! Abbiamo ricevuto il tuo messaggio e ti risponderemo presto.||Thank you! We've got your message and we'll get back to you soon, in person.</p><button class="btn ghost" id="again">Scrivi un'altra lettera||Write another letter</button></div>
   </section>
 
 <!-- include _lightbox.html -->

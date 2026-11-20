@@ -26,10 +26,8 @@ p + p { margin-top: 1em; }
 .link, .prose a { color: var(--orange); font-weight: 600; text-underline-offset: .17em; &:hover { color: #B9450B; } }
 .nowrap { white-space: nowrap; }
 .skip { position: absolute; left: 16px; top: -60px; padding: 10px 20px; background: #1E1E1E; color: #fff; z-index: 999; &:focus { top: 16px; } }
-.btn { display: inline-block; padding: 17px 40px; background: var(--navy); color: #fff; font-weight: 600; font-size: 17px; letter-spacing: .14em; text-transform: uppercase;
-  text-decoration: none; border-radius: 999px; transition: background .2s, transform .2s;
-  &:hover { background: #23264F; transform: translateY(-2px); }
-  &.ghost { padding: 0 2px 6px; background: none; color: inherit; border-bottom: 2px solid var(--orange); border-radius: 0; } }
+.btn { display: inline-block; padding: 17px 40px; font-weight: 600; font-size: 17px; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; border-radius: 999px;
+  &.ghost { padding: 0 2px 6px; background: none; box-shadow: none; backdrop-filter: none; color: inherit; border-bottom: 2px solid var(--orange); border-radius: 0; } }
 .glow { font-style: italic; padding-right: .08em; background: linear-gradient(100deg, #F2C14E 32%, #FFFDF5 50%, #F2C14E 68%) 0 0 / 250% 100%;
   color: transparent; background-clip: text; animation: shimmer 2s ease-in-out infinite;
   & sup { font-size: .42em; vertical-align: .95em; line-height: 0; margin-left: .06em; } }
@@ -52,11 +50,12 @@ p + p { margin-top: 1em; }
 .credit { position: absolute; left: 16px; top: calc(36px + clamp(130px, 11vw, 180px) * .404); font-size: 12px; color: #fff; opacity: .6; text-decoration: none; &:hover { opacity: 1; } }
 
 /* Menu: a round glass button (three lines, the middle one shorter, turning into an X), the chapter on screen beside it */
-.menu-btn, .chapter { position: fixed; z-index: 50; top: max(20px, env(safe-area-inset-top)); height: 48px; border-radius: 99px; background-color: var(--glass);
-  backdrop-filter: var(--blur); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 4px 14px rgba(0,0,0,.18); }
+/* Glass, as on the menu button: the chapter beside it, the carousel arrows, the map's prompt and panel, Spedisci */
+.menu-btn, .chapter, .rail-btn, .tip, .map-prompt, .btn { color: #fff; background-color: var(--glass); backdrop-filter: var(--blur);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 4px 14px rgba(0,0,0,.18); transition: opacity .2s, filter .2s, scale .2s, background-color .25s; }
+:is(.menu-btn, .rail-btn, .btn:not(.ghost)):hover:not(:disabled) { filter: brightness(.92); scale: 1.06; background-color: rgba(20,20,24,.42); }
+.menu-btn, .chapter { position: fixed; z-index: 50; top: max(20px, env(safe-area-inset-top)); height: 48px; border-radius: 99px; }
 .menu-btn { right: 16px; width: 48px; background: linear-gradient(#fff, #fff) 14px center / 12px 2px no-repeat var(--glass);
-  transition: opacity .2s, filter .2s, scale .2s, background-color .25s, box-shadow .25s;
-  &:hover { filter: brightness(.92); scale: 1.06; background-color: rgba(20,20,24,.42); }
   &::before, &::after { content: ""; position: absolute; left: 14px; top: 17px; width: 20px; height: 2px; background: #fff; transition: translate .2s, rotate .2s; }
   &::after { top: 29px; }
   &[aria-expanded=true] { background-size: 0 2px; &::before { translate: 0 6px; rotate: 45deg; } &::after { translate: 0 -6px; rotate: -45deg; } }
@@ -152,8 +151,7 @@ figure, #gallery button { display: block; text-align: left; }
   & path { fill: #D9C7A0; stroke: #F1E6CC; stroke-width: .5; vector-effect: non-scaling-stroke;
     &[tabindex] { fill: rgba(226,116,42,var(--w)); cursor: pointer; }
     &[tabindex]:hover, &:focus, &.on { fill: #8A3A0E; outline: none; } } }
-.tip { position: absolute; z-index: 2; top: 0; left: 0; display: flex; flex-direction: column; width: min(360px, 80%); color: #fff; font-size: 18px; line-height: 1.5;
-  background: rgba(24,22,30,.42); backdrop-filter: blur(16px) saturate(1.4); border-right: 1px solid rgba(255,255,255,.18);
+.tip { position: absolute; z-index: 2; top: 0; left: 0; display: flex; flex-direction: column; width: min(360px, 80%); font-size: 18px; line-height: 1.5;
   & p { margin: 0; padding: 4px 0; } }
 .tip-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px; border-bottom: 1px solid rgba(255,255,255,.15);
   & b { flex: 1; min-width: 0; padding-left: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 20px; }
@@ -162,8 +160,7 @@ figure, #gallery button { display: block; text-align: left; }
 @media (hover: hover) { .tip-bar button:hover { background: rgba(255,255,255,.15); } }
 .tip-list { flex: 1; overflow-y: auto; padding: 10px 20px 16px; }
 .map-prompt { position: absolute; z-index: 1; left: 50%; top: 8px; translate: -50%; width: max-content; max-width: 88%; padding: 7px 22px; border-radius: 99px;
-  border: 1px solid rgba(255,255,255,.22); background: rgba(24,22,30,.38); backdrop-filter: blur(14px) saturate(1.4);
-  color: #fff; font-size: 13px; pointer-events: none; transition: opacity .4s;
+  font-size: 13px; pointer-events: none; transition: opacity .4s;
   &.gone { opacity: 0; }
   & small { display: block; margin-top: 1px; font-size: .9em; opacity: .85; text-align: center; } }
 .touch { display: none; }
@@ -171,7 +168,7 @@ figure, #gallery button { display: block; text-align: left; }
 
 /* Questions: one answer at a time, opening in place */
 .faq-list { border-top: 1px solid var(--line);
-  & details { border-bottom: 1px solid var(--line); }
+  & details { padding-inline: 24px; background: #fff; border-bottom: 1px solid var(--line); }
   & summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; font-size: 20px; font-weight: 500; line-height: 1.4; cursor: pointer; list-style: none; transition: color .15s;
     &::-webkit-details-marker { display: none; }
     &::after { content: "+"; font: 400 28px/1 Poppins, system-ui, sans-serif; color: var(--orange); transition: rotate .3s; } }
@@ -179,17 +176,15 @@ figure, #gallery button { display: block; text-align: left; }
   & p { padding: 0 48px 26px 0; font-size: 19px; line-height: 1.65; color: var(--muted); } }
 @media (hover: hover) { .faq-list summary:hover { color: var(--title); } }
 
-/* How to join: the back of a postcard, postmarked with today's date (main.js) and flying off when sent */
-.postcard { --lh: 36px; display: grid; gap: 0 28px; margin: 0 -8px; padding: 32px 36px; font-size: 20px; color: var(--text); border-radius: 20px; box-shadow: var(--shadow);
+/* How to join: a letter, the address and stamp top right and the writing below; postmarked with today's date (main.js), it flies off when sent */
+.letter { --lh: 36px; display: flex; flex-direction: column; margin: 0 -8px; padding: 32px 36px; font-size: 20px; color: var(--text); border-radius: 20px; box-shadow: var(--shadow);
   border: 1px solid #A88A5C; outline: 1px solid #A88A5C; outline-offset: -9px; will-change: transform; transition: transform .9s cubic-bezier(.55,0,.85,.4), opacity .9s;
   background: url(img/paper.svg) center / cover border-box #EFEBE4;
-  & > div { order: 1; display: flex; flex-direction: column; }
+  & address { display: flex; flex-direction: column; align-self: flex-end; margin-bottom: var(--lh); line-height: var(--lh); }
+  & > div { flex: 1; display: flex; flex-direction: column; }
   & b { font-weight: 500; line-height: var(--lh); }
-  & address { display: flex; flex-direction: column; margin-bottom: 24px; }
-  & :is(textarea, input), & address span { display: block; width: 100%; min-height: var(--lh); line-height: var(--lh); padding: 0 2px; cursor: text; outline: 0;
-    background: url(img/rule.svg) 0 0 / 4px var(--lh);
-    &:focus { background-color: rgba(226,116,42,.07); } }
-  & textarea { flex: 1; min-height: calc(var(--lh) * 8); margin-bottom: var(--lh); resize: none; }
+  & :is(textarea, input) { display: block; width: 100%; min-height: var(--lh); line-height: var(--lh); padding: 0 2px; cursor: text; outline: 0; &:focus { background-color: rgba(226,116,42,.07); } }
+  & textarea { flex: 1; min-height: calc(var(--lh) * 5); margin-bottom: var(--lh); resize: none; }
   .sent & { transform: translate(130%, -40px) rotate(14deg); opacity: 0; } }
 ::placeholder { color: #A89F94; }
 .franking { position: relative; align-self: flex-end; width: 222px; height: 156px; margin-bottom: 14px; }
@@ -246,8 +241,15 @@ footer { padding: 52px 24px 28px; background: var(--navy); color: rgba(255,255,2
 @media (width >= 1024px) {
   :root { --gut: clamp(40px, (100vw - 1360px) / 2, 280px); --half: round(down, min(50vw, 960px) * 1.1, 1px); }
   body { font-size: 19px; }
-  .hero { padding: 36px max(40px, (100vw - 1360px) / 2); & h1 { max-width: 22ch; } }
-  .credit { left: max(40px, (100vw - 1360px) / 2); top: calc(46px + clamp(130px, 11vw, 180px) * .404); }
+  /* the hero as a section: the Duomo photo fills the left half; the logo, title and subtitle on navy at the right */
+  .hero { --img: url(img/hero-pontremoli-duomo-musetti.webp); justify-content: center; gap: 48px; min-height: var(--half); padding: 64px var(--gut) 64px calc(50% + var(--gap));
+    background: var(--navy);
+    &::before { right: 50%; filter: brightness(1.1) contrast(1.06) saturate(1.22); }
+    &::after { display: none; }
+    & > div { text-shadow: none; }
+    & h1 { max-width: 22ch; color: var(--title); }
+    & p { color: rgba(255,255,255,.85); opacity: 1; } }
+  .credit { inset: auto auto 16px 20px; }
   .menu-btn { top: max(28px, env(safe-area-inset-top)); right: 40px; }
   .chapter { display: block; top: max(28px, env(safe-area-inset-top)); }
   main > section :is(p, figcaption, button > span) { hyphens: manual; }
@@ -287,20 +289,15 @@ footer { padding: 52px 24px 28px; background: var(--navy); color: rgba(255,255,2
   #map { height: 100%; aspect-ratio: auto; }
   .map-prompt { top: 14px; width: auto; max-width: none; font-size: 14px; white-space: nowrap; text-align: center; }
 
-  /* carousels fill their half; ‹ › in a glass tab in the top corner nearer the middle of the screen */
+  /* carousels fill their half; ‹ › in glass circles, side by side in the top corner nearer the middle of the screen */
   .rail { height: 100%; align-items: stretch;
     & > * { height: 100%; }
     & figure, & figure *, & button, & button * { cursor: zoom-in; }
     & img { height: 100%; aspect-ratio: auto; } }
-  .rail-nav { display: flex; position: absolute; z-index: 3; inset: 0 auto auto 0; background: var(--glass); backdrop-filter: var(--blur);
-    box-shadow: 0 4px 14px rgba(0,0,0,.18); border-radius: 0 0 24px; clip-path: inset(0 round 0 0 24px 0);
-    :nth-of-type(even) > * > & { inset: 0 0 auto auto; border-radius: 0 0 0 24px; clip-path: inset(0 round 0 0 0 24px); } }
-  .rail-btn { display: grid; place-items: center; width: 48px; height: 48px; color: #fff; transition: opacity .2s;
-    & svg { width: 22px; height: 22px; stroke-width: 2.2; opacity: .8; transition: opacity .15s; }
-    &:hover:not(:disabled) svg { opacity: 1; }
-    &:disabled { opacity: .4; cursor: default; }
-    :nth-of-type(odd) > * > * > &.next { border-radius: 0 0 24px; }
-    :nth-of-type(even) > * > * > &.prev { border-radius: 0 0 0 24px; } }
+  .rail-nav { display: flex; gap: 8px; position: absolute; z-index: 3; top: 20px; left: 20px; :nth-of-type(even) > * > & { left: auto; right: 20px; } }
+  .rail-btn { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+    & svg { width: 22px; height: 22px; stroke-width: 2.2; }
+    &:disabled { opacity: .4; cursor: default; } }
 
   #gallery { align-items: stretch;
     & span { padding: 90px 32px 26px; font-size: 18px; pointer-events: none; }
@@ -313,21 +310,18 @@ footer { padding: 52px 24px 28px; background: var(--navy); color: rgba(255,255,2
   .rail > article { display: flex; flex-direction: column; justify-content: center; overflow: auto; padding: 56px clamp(40px, 5vw, 80px); font-size: 18px; line-height: 1.65;
     & h3 { margin-bottom: 16px; font-size: clamp(26px, 2.2vw, 34px); } }
 
-  /* the postcard fills its half, Spedisci in its bottom corner */
+  /* the letter fills its half, Spedisci in its bottom corner beside the name and e-mail */
   #unisciti > form { display: flex; flex-direction: column; contain: none; }
-  .postcard { flex: 1; grid-template-columns: minmax(0, 1fr) max-content; gap: 0 24px; margin: 0; padding: 36px 40px; border-radius: 0; box-shadow: none;
-    & > div { order: 0; padding-right: 24px; border-right: 1px solid #C9B99C; }
-    & address { margin: 0; } }
-  .postmark { rotate: 3deg; }
+  .letter { flex: 1; margin: 0; padding: 36px 40px; border-radius: 0; box-shadow: none; & textarea { min-height: calc(var(--lh) * 3); } & input { width: calc(100% - 280px); } }
   .send { position: absolute; right: 40px; bottom: 36px; margin: 0; text-align: right; & .btn { margin-bottom: 10px; } }
 }
 @media (1024px <= width < 1440px) {
   main > section > :first-child { padding-block: 56px; }
   main > section > :first-child .prose { font-size: 20px; line-height: 31px; & p + p { margin-top: 12px; } }
 }
-@media (width >= 1440px) { .postcard { --lh: 38px; font-size: 22px; } }
+@media (width >= 1440px) { .letter { --lh: 38px; font-size: 22px; } }
 /* Wider than 1920px: the sections stop growing and sit in the middle; the navy bands still run edge to edge */
 @media (width > 1920px) {
-  main > section, header#lunigiana { max-width: 1920px; margin-inline: auto; }
-  main > section:nth-of-type(even), header#lunigiana { box-shadow: 0 0 0 100vmax var(--navy); clip-path: inset(0 -100vmax); }
+  main > section, header#lunigiana, .hero { max-width: 1920px; margin-inline: auto; }
+  main > section:nth-of-type(even), header#lunigiana, .hero { box-shadow: 0 0 0 100vmax var(--navy); clip-path: inset(0 -100vmax); }
 }

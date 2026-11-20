@@ -179,7 +179,7 @@ if (map) {
   }, { rootMargin: '600px 0px' }).observe(map);
 }
 
-/* How to join: the postcard is postmarked with today's date and flies off when sent (FormSubmit) */
+/* How to join: the letter is postmarked with today's date and flies off when sent (FormSubmit) */
 const form = $('#form');
 if (form) {
   onLang.push(() => {
@@ -287,7 +287,7 @@ $$('main :is(figure, #gallery button) > img').forEach((img) => {
 
 /* Desktop: every picture section as tall as the tallest, so one whose words need more room doesn't stand out (the video
    wall keeps its own shape). Whole pixels: no hairlines */
-const secs = $$('main > section:not(#faq, #video), header#lunigiana'), wide = matchMedia('(min-width: 1024px)');
+const secs = $$('.hero, main > section:not(#faq, #video), header#lunigiana'), wide = matchMedia('(min-width: 1024px)');
 const even = () => {
   secs.forEach((s) => (s.style.minHeight = ''));
   const h = wide.matches && Math.ceil(Math.max(...secs.map((s) => s.getBoundingClientRect().height)));
