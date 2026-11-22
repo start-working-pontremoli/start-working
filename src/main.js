@@ -44,10 +44,11 @@ if (menuBtn) {
   addEventListener('keydown', (e) => e.key === 'Escape' && toggleMenu(false));
 }
 
-/* The first video and the calendar follow the language */
+/* The first video and the calendar follow the language; the video wall sits on the first video's blurred thumbnail */
 onLang.push(() => {
   const video = $('[data-en]'), cal = $('#calendar'), v = video && `https://www.youtube.com/embed/${video.dataset[lang]}`;
   if (video && video.src !== v) video.src = v;
+  video?.closest('section').style.setProperty('--bg', `url(https://i.ytimg.com/vi/${video.dataset[lang]}/hqdefault.jpg)`);
   if (cal && !cal.src.includes('hl=' + lang)) cal.src = cal.src.replace(/hl=\w+/, 'hl=' + lang);
 });
 
@@ -217,8 +218,9 @@ setLang(lang);
 let hoverStep = null;
 $$('.rail').forEach((rail) => {
   const items = [...rail.children], left = (el) => el.getBoundingClientRect().left;
+  const snap = () => left(rail) + (parseFloat(getComputedStyle(rail).scrollPaddingLeft) || 0); // where an item in place starts
   // scrolls only the rail sideways, never the page (as scrollIntoView would)
-  const go = (i) => rail.scrollBy({ left: left(items[Math.max(0, Math.min(items.length - 1, i))]) - left(rail), behavior: 'smooth' });
+  const go = (i) => rail.scrollBy({ left: left(items[Math.max(0, Math.min(items.length - 1, i))]) - snap(), behavior: 'smooth' });
   // one item at a time, or a whole page when several are in view at once (the press grid)
   const step = (s) => (items.filter((it) => it.classList.contains('seen')).length > 1 ? rail.scrollBy({ left: s * rail.clientWidth, behavior: 'smooth' }) : go(items.indexOf($(':scope > .active', rail)) + s));
   const btn = (cls, ariaLabel, d, s) => make('button', { className: 'rail-btn ' + cls, ariaLabel, innerHTML: icon(d, 1.6), onclick: () => step(s) });
@@ -228,7 +230,7 @@ $$('.rail').forEach((rail) => {
   nav.append(prev, next);
   wrap.append(rail, nav);
   const mark = () => {
-    const r = rail.getBoundingClientRect(), near = items.reduce((a, b) => (Math.abs(left(b) - r.left) < Math.abs(left(a) - r.left) ? b : a));
+    const r = rail.getBoundingClientRect(), s = snap(), near = items.reduce((a, b) => (Math.abs(left(b) - s) < Math.abs(left(a) - s) ? b : a));
     items.forEach((it) => {
       const b = it.getBoundingClientRect();
       it.classList.toggle('active', it === near);
@@ -253,7 +255,7 @@ addEventListener('keydown', (e) => {
   hoverStep(side(e));
 });
 
-/* Home page: beside the menu button, the name of the chapter on screen (from the menu); a click opens the menu */
+/* Beside the menu button, the name of the chapter on screen (from the menu); a click scrolls back to that chapter's start */
 const chapter = $('#chapter');
 if (chapter) {
   let here = null;
@@ -263,13 +265,13 @@ if (chapter) {
     chapter.hidden = !a;
   };
   const io = new IntersectionObserver((es) => { es.forEach((e) => e.isIntersecting && (here = e.target)); show(); }, { rootMargin: '-40% 0px -59% 0px' });
-  [$('.hero'), ...$$('main > section')].forEach((s) => io.observe(s)); // the hero has no chapter: the pill hides there
+  $$('.hero, header#lunigiana, main > section').forEach((s) => io.observe(s)); // the heroes have no chapter: the pill hides there
   onLang.push(show);
-  chapter.onclick = () => toggleMenu(true);
+  chapter.onclick = () => here?.scrollIntoView({ behavior: 'smooth' });
 }
 
 /* Every photo: its address for the blurred copy behind it (--bg), and where it sits in its frame once fitted whole (--px/--py,
-   --pw/--ph), so a credit or a quote can lie on the photo itself */
+   --pw/--ph), so a credit can lie on the photo itself */
 const place = (img) => {
   if (!img.naturalWidth) return;
   const cw = img.clientWidth, ch = img.clientHeight, ar = img.naturalWidth / img.naturalHeight, s = img.parentElement.style;
@@ -277,17 +279,31 @@ const place = (img) => {
   if (h > ch) { h = ch; w = ch * ar; }
   Object.entries({ pw: w, ph: h, px: img.offsetLeft + (cw - w) / 2, py: img.offsetTop + (ch - h) / 2 }).forEach(([k, v]) => s.setProperty('--' + k, v + 'px'));
 };
-const ro = new ResizeObserver((es) => es.forEach((e) => place(e.target)));
-$$('main :is(figure, #gallery button) > img').forEach((img) => {
-  img.parentElement.style.setProperty('--bg', `url("${img.getAttribute('src')}")`);
-  ro.observe(img);
-  img.addEventListener('load', () => place(img));
-  place(img);
+// Stories: the photo at the top of the frame, whole, as large as leaves room under it for the quote across the full width; the
+// rest of the frame below is the quote's black. On one column the photo never gets narrower than 4/5 of the frame: the frame grows
+const story = (card) => {
+  const img = $('img', card), quote = $('span', card), ar = img.naturalWidth / img.naturalHeight, W = card.clientWidth;
+  if (!ar) return;
+  card.style.height = '';
+  quote.style.flex = 'none'; // its own height, before it stretches to fill
+  const H = card.clientHeight, qh = quote.offsetHeight, min = matchMedia('(min-width: 1024px)').matches ? 0 : W * .8;
+  const w = Math.max(min, Math.min(W, (H - qh) * ar));
+  img.style.width = w + 'px';
+  quote.style.flex = '';
+  if (w / ar + qh > H) card.style.height = Math.ceil(w / ar + qh) + 'px';
+};
+const ro = new ResizeObserver((es) => es.forEach((e) => (e.target.matches('img') ? place : story)(e.target)));
+$$(':is(main, .hero) :is(figure, #gallery button) > img').forEach((img) => {
+  const card = img.parentElement, fit = () => (card.matches('button') ? story(card) : place(img));
+  card.style.setProperty('--bg', `url("${img.getAttribute('src')}")`);
+  ro.observe(card.matches('button') ? card : img);
+  img.addEventListener('load', fit);
+  fit();
 });
+document.fonts?.ready.then(() => $$('#gallery button').forEach(story));
 
-/* Desktop: every picture section as tall as the tallest, so one whose words need more room doesn't stand out (the video
-   wall keeps its own shape). Whole pixels: no hairlines */
-const secs = $$('.hero, main > section:not(#faq, #video), header#lunigiana'), wide = matchMedia('(min-width: 1024px)');
+/* Desktop: every section as tall as the tallest, so one whose words need more room doesn't stand out. Whole pixels: no hairlines */
+const secs = $$('main > section'), wide = matchMedia('(min-width: 1024px)');
 const even = () => {
   secs.forEach((s) => (s.style.minHeight = ''));
   const h = wide.matches && Math.ceil(Math.max(...secs.map((s) => s.getBoundingClientRect().height)));

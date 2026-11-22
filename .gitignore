@@ -4,3 +4,5 @@
 node_modules/
 dist/
 .build/
+screenshots/
+.DS_Store
