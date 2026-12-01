@@ -6,3 +6,4 @@ dist/
 .build/
 screenshots/
 .DS_Store
+census/names.csv

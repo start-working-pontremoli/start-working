@@ -1,11 +1,11 @@
-/* Start Working Pontremoli. Paper and navy bands, orange titles. Phones first; desktop from 1024px.
+/* Start Working Pontremoli. Bands in the logo's three colours. Phones first; desktop from 768px.
    Each section: the words (its first child), then the pictures. On desktop the two halves sit side by side, swapping sides
-   every section, every other section on navy; the pictures fill their half edge to edge. */
+   every section; the words' half cycles orange, blue, green; the pictures fill their half edge to edge. */
 :root {
-  /* the palette: an ultramarine blue and a vermilion orange, near-complements, with a saffron yellow beside the orange;
+  /* the palette: the logo's own blue, orange and green, with a saffron yellow beside the orange;
      the two neutrals carry their hues: the light is a warm ivory (a breath of the yellow), the dark a blue-black ink */
-  --navy: #1D2766; --orange: #F05A1E; --yellow: #FFC83D; --paper: #FAF6EE; --text: #191B33;
-  --title: var(--orange); --muted: #44465E; --line: #E7DFD0;
+  --navy: #2D3062; --orange: #D67D29; --green: #3C5D31; --yellow: #FFC83D; --paper: #FAF6EE; --text: #191B33;
+  --title: var(--orange); --link: var(--orange); --muted: #44465E; --line: #E7DFD0;
   --body: clamp(18px, 1.6vw, 22px); --gap: clamp(40px, 4vw, 64px); --hero: clamp(44px, 5.5vw, 76px); --lead: clamp(21px, 2vw, 30px);
   --shadow: 0 1px 2px rgba(30,25,20,.1), 0 8px 20px -8px rgba(30,25,20,.25);
   --lift: drop-shadow(0 10px 28px rgba(0,0,0,.45)) drop-shadow(0 2px 6px rgba(0,0,0,.25));
@@ -28,7 +28,9 @@ h2 { font-size: clamp(36px, 7vw, 48px); }
 h3 { font-size: clamp(24px, 2.4vw, 30px); margin-bottom: 14px; }
 p + p { margin-top: 1em; }
 .prose { font-size: var(--body); }
-.link, .prose a, .legal a { color: var(--orange); font-weight: 600; text-decoration: none; &:hover { color: #C5410F; } }
+.link, .prose a, .legal a { color: var(--link); font-weight: 600; text-decoration: none; &:hover { color: #A9611D; } }
+/* Scopri di più: at the end of a section's words, to the matching part of the Pontremoli page */
+main .prose.more { margin-top: 18px; & a { white-space: nowrap; &::after { content: " →"; } } }
 .nowrap { white-space: nowrap; }
 .skip { position: absolute; left: 16px; top: -60px; padding: 10px 20px; background: var(--text); color: #fff; z-index: 999; &:focus { top: 16px; } }
 .btn { display: inline-block; padding: 16px 40px; font-weight: 400; font-size: 18px; letter-spacing: .02em; text-decoration: none; border-radius: 999px;
@@ -41,15 +43,17 @@ p + p { margin-top: 1em; }
 
 /* Hero: Giacomo Musetti's Duomo at sunset; on one column the words lie on it, over a dark fade, the logo at the top */
 .hero { position: relative; isolation: isolate; min-height: 100svh; display: flex; flex-direction: column; padding: 28px 16px 60px;
-  color: var(--paper); background: #3A2A2A; --img: url(img/hero-pontremoli-duomo-musetti.webp);
+  color: var(--paper); background: #3A2A2A;
   & > div { flex: 1; display: flex; flex-direction: column; text-shadow: 0 1px 3px rgba(0,0,0,.55), 0 2px 18px rgba(0,0,0,.45); }
   & .logo { width: clamp(190px, 17vw, 260px); height: auto; margin-bottom: auto; }
-  & h1 { margin: 40px 0 24px; color: inherit; font-size: var(--hero); font-weight: 600; line-height: 1.12; letter-spacing: -.035em; & span { color: var(--orange); } }
-  & p { font-size: var(--lead); line-height: 1.45; color: #fff; }
+  & h1 { margin: 40px 0 24px; color: inherit; font-size: var(--hero); font-weight: 600; line-height: 1.12; letter-spacing: -.035em; & span { color: var(--yellow); } }
+  & p { font-size: 20px; line-height: 1.45; color: var(--paper); }
   & nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; text-shadow: none; }
+  & nav .btn:not(.ghost):not(:disabled) { background-color: rgba(45,48,98,.5); & + .btn { background-color: rgba(214,125,41,.45); } } /* glass tinted navy, then orange */
   & > figure { position: absolute; inset: 0; z-index: -1; margin: 0;
     &::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(15,10,6,.35), transparent 22% 38%, rgba(15,10,6,.75) 72%, rgba(15,10,6,.88)); }
-    & img { height: 100%; object-fit: cover; filter: brightness(1.1) contrast(1.06) saturate(1.22); }
+    & picture { display: contents; }
+    & img { width: 100%; height: 100%; object-fit: cover; filter: brightness(1.1) contrast(1.06) saturate(1.22); }
     & figcaption { inset: auto auto 0 0; translate: none; width: auto; padding: 0 14px 12px; } } }
 
 /* Glass, as on the menu button: the chapter beside it, the carousel arrows, the map's prompt and panel, Spedisci */
@@ -61,47 +65,63 @@ p + p { margin-top: 1em; }
 .menu-btn { right: 16px; width: 48px; background: linear-gradient(#fff, #fff) 14px center / 12px 2px no-repeat var(--glass);
   &::before, &::after { content: ""; position: absolute; left: 14px; top: 17px; width: 20px; height: 2px; background: #fff; transition: translate .2s, rotate .2s; }
   &::after { top: 29px; }
-  &[aria-expanded=true] { background-size: 0 2px; &::before { translate: 0 6px; rotate: 45deg; } &::after { translate: 0 -6px; rotate: -45deg; } }
-  &.away { opacity: 0; pointer-events: none; } }
+  &[aria-expanded=true] { background-size: 0 2px; &::before { translate: 0 6px; rotate: 45deg; } &::after { translate: 0 -6px; rotate: -45deg; } } }
 .chapter { display: none; right: 98px; padding: 0 22px; font-size: 15px; font-weight: 500; white-space: nowrap; transition: opacity .2s, color .15s; }
-.menu-btn:is(.away, [aria-expanded=true]) ~ .chapter { opacity: 0; pointer-events: none; }
-.menu { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px; overflow-y: auto; background: var(--paper); text-align: center; opacity: 0; visibility: hidden;
-  &.open { opacity: 1; visibility: visible; }
-  & a { display: inline-block; padding: 3px 0; color: var(--text); text-decoration: none; transition: color .15s; &:hover { color: var(--orange); } &[href$="#unisciti"] { font-weight: 700; } }
-  & :is(a, .lang) { font-size: clamp(22px, 2.4vw, 28px); }
-  & .lang { display: flex; justify-content: center; align-items: center; gap: .4em; margin-top: 28px; color: var(--text); font-weight: 400; letter-spacing: 0;
-    & button { padding: 3px 0; &[aria-pressed=true] { color: var(--orange); font-weight: 700; } } } }
+.menu-btn[aria-expanded=true] ~ .chapter { opacity: 0; pointer-events: none; }
+/* the menu opens beside its button: the same glass, the whole list, the chapter on screen in yellow */
+.menu { position: fixed; z-index: 40; inset: max(20px, env(safe-area-inset-top)) 72px auto auto; max-height: calc(100dvh - 40px); overflow-y: auto;
+  padding: 18px 30px 20px; border-radius: 24px; background: rgba(20,20,24,.6); backdrop-filter: var(--blur);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 4px 14px rgba(0,0,0,.18); color: #fff; text-align: left;
+  opacity: 0; visibility: hidden; transform-origin: top right; scale: .96; transition: opacity .2s, scale .2s, visibility .2s;
+  &.open { opacity: 1; visibility: visible; scale: 1; }
+  & :is(a, .lang) { font-size: 19px; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
+  & a { display: inline-block; padding: 4px 0; color: #fff; text-decoration: none; transition: color .15s;
+    &:is(:hover, [aria-current]) { color: var(--yellow); } &[href$="#unisciti"] { font-weight: 700; } }
+  & .lang { display: flex; align-items: center; gap: .4em; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.3);
+    color: #fff; font-weight: 400; letter-spacing: 0;
+    & button { padding: 3px 0; &[aria-pressed=true] { color: var(--yellow); font-weight: 700; } } } }
 .lang { font-weight: 600; letter-spacing: .06em; color: #A39D96; & button { padding: 4px 6px; &[aria-pressed=true] { color: var(--text); } } }
 
 /* Sections */
-main > section { padding: 96px 16px; &:has(> :is(.rail-wrap, .atlas, figure):last-child, > :last-child > iframe) { padding-bottom: 0; }
-  &:nth-of-type(even) { background: var(--navy); color: var(--paper); }
+main > section { padding: 44px 16px; &:has(> :is(.rail-wrap, .atlas, figure, .gallery, .scroller, .faq-list):last-child, > :last-child > iframe) { padding-bottom: 0; }
+  /* the words' band cycles the logo's colours, each with words tuned to it: on orange a deep indigo title over
+     chocolate-brown words; on blue an apricot title over lavender-white; on green a butter-cream title over sage-white */
+  --band: var(--orange); --title: #1E1F45; --link: #1E1F45; background: var(--band); color: #2B1A0C;
+  &:nth-of-type(3n+2) { --band: var(--navy); --title: #F5B877; --link: #FFD98A; color: #E4E2F0; }
+  &:nth-of-type(3n) { --band: var(--green); --title: #FFE7A8; --link: #FFD98A; color: #EEF2E6; }
+  & > :first-child .prose a { text-decoration: underline 1px; text-underline-offset: .2em; }
   & > :not(:first-child) { margin-inline: -16px; }
   & > #thanks { margin-inline: 0; } }
-@media (width < 1024px) { .rail:has(> article) { align-items: stretch; & > figure { min-height: calc(100vw - 20px); & > img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; } } }
-  #unisciti { padding-bottom: 0; & > #thanks { padding-bottom: 96px; } } /* the letter's wash runs down to the footer */
+@media (width < 768px) {
+  .hero .credit-line { opacity: .32; } /* the photo credit quieter where it lies under the buttons */
+  #unisciti { padding-bottom: 0; & > #thanks { padding-bottom: 44px; } } /* the letter's wash runs down to the footer */
   main > section { position: relative; } /* each section drawn over the 1px its pictures reach under it: no hairline of page between them */
-  main > section:has(> :is(.rail-wrap, .atlas, figure):last-child, > :last-child > iframe) > :last-child { margin-bottom: -1px; }
-  :is(main :is(p, h2, h3), .hero h1, #lunigiana h1) { text-wrap: wrap; } #vieni img { aspect-ratio: 1; filter: var(--lift); } main > * > div:first-child .prose { font-size: 20px; } }
-main > * > div:first-child { max-width: 720px; margin: 0 auto 96px; text-wrap: pretty;
+  main > section:has(> :is(.rail-wrap, .atlas, figure, .gallery, .scroller, .faq-list):last-child, > :last-child > iframe) > :last-child { margin-bottom: -1px; }
+  :is(main :is(p, h2, h3), .hero h1, #lunigiana h1) { text-wrap: wrap; } main > * > div:first-child .prose { font-size: 20px; } }
+main > * > div:first-child { max-width: 720px; margin: 0 auto 44px; text-wrap: pretty;
   & h2 { margin-bottom: 14px; line-height: 1.28; }
   & .prose { line-height: 1.6; & p + p { margin-top: 14px; } } }
 main :is(p, figcaption, button > span) { hyphens: auto; }
 main p a { hyphens: manual; }
-:is(main > section:nth-of-type(even), #lunigiana) .prose a:hover { color: var(--yellow); }
+main > section .prose a:hover { color: #fff; }
+header#lunigiana .prose a:hover { color: var(--yellow); }
+main > section:nth-of-type(3n+1) { & .glow { --yellow: #1E1F45; } }
+#lunigiana h2 .glow { --yellow: var(--link); } /* Pontremoli The Place To Be in the colour of its Scopri di più */
 .prose a { overflow-wrap: anywhere; &.nowrap { white-space: normal; } }
 
 /* Pontremoli page: the opening band, a hero like the home page's. On one column the words lie on the Duomo at sunset,
    over a dark fade, the credit in the bottom-left corner */
-header#lunigiana { position: relative; isolation: isolate; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 96px 16px 60px;
+header#lunigiana { position: relative; isolation: isolate; min-height: 100svh; display: flex; flex-direction: column; padding: 28px 16px 60px;
   background: var(--navy); color: var(--paper);
-  & > div { max-width: 760px; margin: 0; text-shadow: 0 1px 3px rgba(0,0,0,.55), 0 2px 18px rgba(0,0,0,.45); }
+  /* the logo at the top, the words at the bottom; when the words are long the logo stays above them, never over them */
+  & > div { flex: 1; display: flex; flex-direction: column; max-width: 760px; margin: 0; text-shadow: 0 1px 3px rgba(0,0,0,.55), 0 2px 18px rgba(0,0,0,.45); }
   & h1 { margin-bottom: 20px; font-size: var(--hero); font-weight: 600; letter-spacing: -.025em; }
-  & .prose { font-size: var(--lead); }
-  & .logo { position: absolute; top: 28px; left: 16px; width: clamp(190px, 17vw, 260px); & img { width: 100%; height: auto; } }
+  & .prose { font-size: var(--lead); & p + p { margin-top: 14px; font-size: var(--body); line-height: 1.55; } }
+  & .logo { width: clamp(190px, 17vw, 260px); margin-bottom: auto; padding-bottom: 32px; & img { width: 100%; height: auto; } }
   & > figure { position: absolute; inset: 0; z-index: -1; margin: 0;
     &::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(15,10,6,.35), transparent 22% 38%, rgba(15,10,6,.75) 72%, rgba(15,10,6,.88)); }
-    & img { height: 100%; object-fit: cover; filter: brightness(1.1) contrast(1.06) saturate(1.22); }
+    & picture { display: contents; }
+    & img { width: 100%; height: 100%; object-fit: cover; filter: brightness(1.1) contrast(1.06) saturate(1.22); }
     & figcaption { inset: auto auto 0 0; translate: none; width: auto; padding: 0 14px 12px; } } }
 
 /* Carousels: one item at a time, swiped or stepped; on one column the item in place sits against the screen's left edge,
@@ -116,12 +136,11 @@ header#lunigiana { position: relative; isolation: isolate; min-height: 100svh; d
   & > :not(.active, .seen) :is(iframe, a, button, img) { pointer-events: none; }
   &:focus-visible { outline: none; } }
 .rail-nav { display: none; }
-figure, #gallery button { display: block; text-align: left; }
-#gallery button { width: 100%; }
+figure { display: block; text-align: left; }
 
 /* Every photo shown whole, on a blurred, enlarged copy of itself (--bg, set by main.js), floating a little above it;
    any licence credit on the photo itself (main.js measures where the photo sits) */
-:is(figure:has(> img), li > button) { position: relative; overflow: hidden; isolation: isolate; background: #1b1a17;
+figure:has(> img, > picture) { position: relative; overflow: hidden; isolation: isolate; background: #1b1a17;
   &::before { content: ""; position: absolute; inset: -60px; z-index: -1; background: var(--bg) center / cover no-repeat; filter: blur(36px) brightness(.72) saturate(1.15); }
   & > img { width: 100%; height: auto; object-fit: contain; }
   & > figcaption { position: absolute; z-index: 1; left: var(--px, 0px); top: calc(var(--py, 0px) + var(--ph, 100%)); translate: 0 -100%; width: var(--pw, 100%);
@@ -129,47 +148,57 @@ figure, #gallery button { display: block; text-align: left; }
     color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 1px 8px rgba(0,0,0,.6); pointer-events: none;
     &:not(:has(a)) { display: none; } } } /* no captions on the photos (the viewer shows them); only a licence credit stays */
 :is(.rail, header#lunigiana) img { filter: var(--lift); }
-.rail img { aspect-ratio: 1; }
 .credit-line { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); opacity: .8; text-decoration: none; &:hover { text-decoration: underline; }
   figcaption & { margin: 0; color: #fff; opacity: .8; font-size: 12px; pointer-events: auto; } }
 
-/* Stories: the photo whole at the top of the frame (main.js sizes it), the quote on black filling the rest below; any space
-   beside a tall photo shows its blurred, enlarged copy */
-#gallery { align-items: stretch;
-  & > li { display: flex; justify-content: center; }
-  & button { display: flex; flex-direction: column; align-items: center; aspect-ratio: 3 / 4; }
-  & img { flex: none; height: auto; aspect-ratio: auto; filter: none; }
-  & span { flex: 1 0 auto; align-self: stretch; padding: 12px 16px 14px; background: #000; color: #fff; font-size: 14px; line-height: 1.5; pointer-events: none; }
-  & q { color: rgba(255,255,255,.95); quotes: none; }
-  & b { display: block; margin-top: 4px; font-size: .85em; font-weight: 400; font-style: italic; } }
-
-/* Press: white clippings, the paper and year over the headline, the type smaller on smaller screens */
-#press .rail-wrap { background: var(--paper); }
-#press .rail { align-items: stretch; gap: 3px;
-  & a { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 24px 26px 28px; background: #fff; color: var(--text);
-    font-size: clamp(14px, 1.3vw, 18px); line-height: 1.5; text-decoration: none; transition: color .2s;
-    &:hover { color: var(--title); } }
-  & b { display: flex; justify-content: space-between; gap: 10px; font-size: clamp(15px, 1.65vw, 21px); font-weight: 600; line-height: 1.25; color: var(--navy); }
-  & small { font-size: clamp(12px, 1.1vw, 14px); font-weight: 400; letter-spacing: 0; color: var(--muted); } }
-@media (560px <= width < 820px) { #press .rail > * { flex-basis: calc((100% - 3px) / 2); } }
-@media (820px <= width < 1024px) { #press .rail > * { flex-basis: calc((100% - 6px) / 3); } }
+/* Stories and press: white cards with a soft shadow, one per row on the page's paper, scrolling down inside their box. While
+   more are below, a glass +N (how many more; a click scrolls on) sits in the corner */
+:root { --rule: #DDD2BF; }
+.scroller { position: relative; background: var(--paper); }
+.list { display: flex; flex-direction: column; gap: 14px; max-height: 80svh; padding: 16px 16px 24px; overflow-y: auto; overscroll-behavior: contain; color: var(--text);
+  & > li { flex: none; padding: 22px 20px 24px; overflow: hidden; font-size: 17px; line-height: 1.55; background: #fff; border-radius: 4px; box-shadow: var(--shadow); } }
+.scroller > .count { position: absolute; z-index: 1; right: 16px; bottom: 16px; padding: 6px 16px; border-radius: 99px; color: #fff; font-size: 15px; font-weight: 500;
+  background: var(--glass); backdrop-filter: var(--blur); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 4px 14px rgba(0,0,0,.18); }
+#stories { & q { quotes: none; } & b { display: block; margin-top: 8px; font-size: 15px; font-weight: 500; font-style: italic; color: var(--muted); } }
+#clips { & > li { padding: 0; }
+  & a { display: flex; flex-direction: column; gap: 8px; padding: 20px 20px 22px; color: var(--text); font-size: 17px; line-height: 1.5; text-decoration: none; transition: color .2s;
+    &:hover { color: var(--orange); } }
+  & b { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 19px; font-weight: 600; line-height: 1.25; color: var(--navy); }
+  & small { flex: none; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--muted); } }
+/* On one column the stories and press swipe sideways like the videos, a card at a time, the next peeking in; all as tall as
+   the longest */
+@media (width < 768px) {
+  .list { flex-direction: row; align-items: stretch; max-height: none; padding: 16px; overflow: auto hidden; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; &::-webkit-scrollbar { display: none; }
+    & > li { flex: 0 0 calc(100% - 40px); scroll-snap-align: start; } }
+  .scroller > .count { bottom: auto; top: 50%; translate: 0 -50%; } }
 
 #video iframe { aspect-ratio: 16 / 9; background: #000; }
 #calendar { height: 640px; }
+/* on a portrait phone the map and the calendar are as tall as the photos (3:4), room to scroll */
+@media (orientation: portrait) and (width < 768px) {
+  .atlas #map, #calendar { height: auto; min-height: 0; aspect-ratio: 3 / 4; } }
 
-/* Pontremoli: the events and services, each a panel between the photos */
-.rail > article { display: flex; flex-direction: column; justify-content: center; aspect-ratio: 1; padding: 22px 20px; background: #F2ECE1; color: var(--text); font-size: var(--body); line-height: 1.6;
-  & h3 { margin-bottom: 12px; color: var(--text); }
-  & p { color: var(--muted); }
-  & .prose p + p { margin-top: 12px; } }
+/* A section's one photo: 4:3 on landscape screens, 3:4 on portrait ones (each section has a photo of each shape, chosen to
+   lose little when cropped to it), each with its own caption and credit; a click opens it whole in the viewer. The gallery
+   shows only its first photo the same way; a click on it opens them all */
+main > section > figure:has(img), .gallery > figure { cursor: zoom-in;
+  & img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  @media (orientation: portrait) { & img { aspect-ratio: 3 / 4; } } }
+@media (orientation: portrait) { .for-l { display: none; } }
+@media not (orientation: portrait) { .for-p { display: none; } }
+.gallery > figure + figure { display: none; }
+/* on the gallery's photo, how many more open with it */
+.gallery > figure[data-more]::after { content: "+" attr(data-more); position: absolute; z-index: 1; right: 14px; bottom: 14px; padding: 5px 14px; border-radius: 99px;
+  color: #fff; font-size: 15px; font-weight: 500; background: var(--glass); backdrop-filter: var(--blur); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
 
 /* Where we come from: the world map, shaded by how many of us came from each country; a click lists them in a glass panel */
 .atlas { position: relative; }
 #map { position: relative; aspect-ratio: 1; overflow: hidden; background: radial-gradient(#F3E8CF 40%, #E2CFA6);
   & svg { width: 100%; height: 100%; touch-action: pan-x pan-y; cursor: grab; user-select: none; &:active { cursor: grabbing; } }
   & path { fill: #D9C7A0; stroke: #F1E6CC; stroke-width: .5; vector-effect: non-scaling-stroke;
-    &[tabindex] { fill: rgba(240,90,30,var(--w)); cursor: pointer; }
-    &[tabindex]:hover, &:focus, &.on { fill: #B23C0C; outline: none; } } }
+    &[tabindex] { fill: rgba(214,125,41,var(--w)); cursor: pointer; }
+    &[tabindex]:hover, &:focus, &.on { fill: #A9611D; outline: none; } } }
 .tip { position: absolute; z-index: 2; top: 0; left: 0; display: flex; flex-direction: column; width: min(360px, 80%); font-size: 18px; line-height: 1.5;
   & p { margin: 0; padding: 4px 0; } }
 .tip-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px; border-bottom: 1px solid rgba(255,255,255,.15);
@@ -179,21 +208,22 @@ figure, #gallery button { display: block; text-align: left; }
 @media (hover: hover) { .tip-bar button:hover { background: rgba(255,255,255,.15); } }
 .tip-list { flex: 1; overflow-y: auto; padding: 10px 20px 16px; }
 .map-prompt { position: absolute; z-index: 1; left: 50%; top: 8px; translate: -50%; width: max-content; max-width: 88%; padding: 7px 22px; border-radius: 99px;
-  font-size: 13px; pointer-events: none; transition: opacity .4s;
+  font-size: 13px; text-align: center; pointer-events: none; transition: opacity .4s;
   &.gone { opacity: 0; }
   & small { display: block; margin-top: 1px; font-size: .9em; opacity: .7; text-align: center; } }
 .touch { display: none; }
 @media (pointer: coarse) { .touch { display: inline; } .mouse { display: none; } }
 
-/* Questions: white rows edge to edge, parted by lines of the page's own paper colour; the + lines up with the text margin */
-.faq-list { border-top: 3px solid var(--paper);
-  & details { padding-inline: 16px; background: #fff; border-bottom: 3px solid var(--paper); }
+/* Questions: white rows edge to edge, parted by thin lines; the + lines up with the text margin */
+.faq-list { color: var(--text); background: #fff;
+  & details { padding-inline: 16px; & + details { border-top: 1px solid var(--rule); } }
   & summary { display: flex; align-items: center; gap: 16px; padding: 22px 0; font-size: 20px; font-weight: 500; line-height: 1.4; cursor: pointer; list-style: none; transition: color .15s;
     &::-webkit-details-marker { display: none; }
     &::before { content: ""; flex: none; width: 20px; height: 20px; background: var(--orange); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; transition: rotate .3s; } }
   & [open] summary::before { rotate: 90deg; }
   & p { padding: 0 0 26px 36px; font-size: 19px; line-height: 1.65; color: var(--muted); } }
-@media (hover: hover) { .faq-list summary:hover { color: var(--title); } }
+@media (hover: hover) { .faq-list summary:hover { color: var(--orange); } }
+
 
 /* How to join: a letter on watercolour paper, the address top left and the stamp top right, the writing below on ruled
    lines; postmarked with today's date (main.js), it flies off when sent */
@@ -206,7 +236,7 @@ figure, #gallery button { display: block; text-align: left; }
   & b { font-weight: 500; }
   & :is(textarea, input) { display: block; width: 100%; min-height: var(--lh); line-height: var(--lh); padding: 0 2px; cursor: text; outline: 0;
     background: repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px), #DCCDB3 calc(var(--lh) - 1px) var(--lh)) local;
-    &:focus { background-color: rgba(240,90,30,.06); } }
+    &:focus { background-color: rgba(214,125,41,.06); } }
   & textarea { flex: 1; min-height: calc(var(--lh) * 5); margin-bottom: var(--lh); resize: none; }
   & input { width: 50%; }
   .sent & { transform: translate(130%, -40px) rotate(14deg); opacity: 0; } }
@@ -230,7 +260,7 @@ figure, #gallery button { display: block; text-align: left; }
 /* hand-drawn social icons (img/socials.svg) */
 .prose p:has(> .socials) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .socials { display: flex; gap: 4px; margin-block: calc((1lh - 48px) / 2); /* the icons overhang the line equally above and below, so the lines keep their usual spacing */
-  & a { display: block; color: var(--navy); transition: color .2s, rotate .2s; &:hover { color: var(--orange); rotate: -6deg; } }
+  & a { display: block; color: inherit; transition: color .2s, rotate .2s; &:hover { color: var(--link); rotate: -6deg; } }
   & svg { width: 48px; height: 48px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } }
 
 /* The photo viewer, full screen */
@@ -242,19 +272,17 @@ figure, #gallery button { display: block; text-align: left; }
   & p { max-width: min(760px, 90vw); font-size: 14px; color: rgba(255,255,255,.75); & q { display: block; margin-bottom: 4px; } & b { display: block; color: #fff; } }
   & button { position: fixed; display: grid; place-items: center; width: 44px; height: 44px; color: rgba(255,255,255,.75); transition: color .2s; &:focus-visible { outline: none; } }
   & svg { width: 32px; height: 32px; }
-  & :is(.prev, .next) { bottom: 16px; } & .prev { left: calc(50% - 64px); } & .next { right: calc(50% - 64px); } & .close { top: 20px; right: 20px; } }
+  & :is(.prev, .next) { bottom: 16px; } & .prev { left: calc(50% - 64px); } & .next { right: calc(50% - 64px); } & .close { top: 20px; right: 20px; }
+  &.single :is(.prev, .next) { display: none; } }
 @media (hover: hover) { .lightbox button:hover { color: #fff; } }
 
-/* Footer, and the privacy and cookie pages */
-footer { padding: 52px 24px 28px; background: var(--navy); color: rgb(250 246 238 / .85); font-size: var(--body);
-  & > div { max-width: 1160px; margin: auto; display: grid; align-items: start; gap: 20px; }
-  & > div > * > *, & .org > * > * { display: block; padding: 3px 0; text-decoration: none; }
-  @media (width >= 1024px) { & > div > * > *, & .org > * > * { padding-inline: 3px; } }
-  & a:hover { color: var(--paper); }
-  & .org > * + * { margin-top: 20px; }
-  & .org picture { padding: 0; }
-  & .footer-logo { width: 112px; height: auto; }
-  & > p { margin-top: 36px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.08); } }
+/* Footer, and the privacy and cookie pages: the footer black, small, everything aligned left */
+footer { padding: 36px 24px 20px; background: #000; color: rgba(255,255,255,.7); font-size: 13px; line-height: 1.5; text-align: left;
+  & > div { max-width: 1160px; margin: auto; display: grid; align-items: start; gap: 16px; }
+  & > div > * > *, & .org > * > * { display: block; padding: 2px 0; text-decoration: none; }
+  & a:hover { color: #fff; }
+  & .org > * + * { margin-top: 14px; }
+  & > p { max-width: 1160px; margin: 24px auto 0; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.12); font-size: 12px; } }
 .legal { max-width: 760px; margin: 0 auto; padding: 48px 24px 72px;
   & header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
   & h1 { font-size: clamp(36px, 5vw, 48px); margin-bottom: 14px; }
@@ -267,32 +295,35 @@ footer { padding: 52px 24px 28px; background: var(--navy); color: rgb(250 246 23
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 
 /* ===== Desktop ===== */
-@media (width >= 1024px) {
-  :root { --gut: clamp(40px, (100vw - 1360px) / 2, 280px); --half: round(down, min(50vw, 960px) * 1.1, 1px); }
+@media (width >= 768px) {
+  :root { --gut: clamp(40px, (100vw - 1360px) / 2, 280px); --half: round(down, min(50vw, 960px) * .75, 1px);
+    /* on a portrait screen the photos are 3:4, and the sections as tall as them: the map, calendar and lists too */
+    @media (orientation: portrait) { --half: round(down, min(50vw, 960px) * 4 / 3, 1px); } }
   body { font-size: 19px; }
-  /* the hero, the full height of the screen in two halves: the Duomo whole on the left, on its blurred copy as every photo;
-     on the right the words on that copy again, mirrored, as if the photo were reflected across the middle */
-  .hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; padding: 0; background: #1b1a17;
-    /* the blur fades to nothing at its edges: both copies reach well past the middle and the screen, so neither edge shows */
-    &::after { content: ""; position: absolute; inset: -120px -120px -120px calc(50% - 120px); z-index: -1; scale: -1 1;
-      background: linear-gradient(to left, transparent 120px, rgba(29,39,102,.8) 60%, rgba(29,39,102,.9)), var(--img) center / cover; filter: blur(36px) brightness(.72) saturate(1.15); }
-    /* the photo's shadow may fall across the middle onto the mirror; only the blurred copy stays inside its half */
-    & > figure { overflow: visible; background: none; &::before { inset: -120px; clip-path: inset(120px); } }
-    & > div { align-self: center; padding: 88px var(--gap); }
-    /* the logo's letters are windows onto the blur behind them, brightened: its own white not drawn */
-    & .logo { width: clamp(200px, 16vw, 280px); margin-bottom: 40px; object-position: -200vw 0; background: rgba(255,255,255,.12);
-      mask: url(img/logotipo-bianco-b.svg) center / contain no-repeat; backdrop-filter: brightness(2.2) saturate(1.4); }
+  /* the heroes, the full height of the screen: Musetti's river at sunset across all of it, the words on the right half,
+     darkened by 30% */
+  :is(.hero, header#lunigiana) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; padding: 0; background: #1b1a17;
+    &::after { content: ""; position: absolute; inset: 0 0 0 50%; z-index: -1; background: rgba(0,0,0,.3); }
+    & > figure::after { display: none; }
+    & > figure img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
+    & > figure figcaption { inset: auto auto 0 0; translate: none; width: auto; padding: 0 14px 12px; } }
+  .hero {
+    & > div { grid-column: 2; align-self: center; padding: 88px var(--gap); }
+    & .logo { width: clamp(200px, 16vw, 280px); margin-bottom: 40px; }
     & h1 { margin: 0 0 28px; font-size: clamp(56px, 5.4vw, 104px); line-height: 1.04; text-wrap: balance; }
-    & p { max-width: 22em; font: clamp(30px, 2.8vw, 50px) / 1.25 "EB Garamond", Georgia, serif; color: rgba(250,246,238,.82); text-wrap: balance; }
-    & nav { gap: 16px; margin-top: 40px; }
-    & > figure { position: relative; inset: auto; z-index: auto; order: -1; contain: size; &::after { display: none; } }
-    & > figure img { aspect-ratio: auto; object-fit: contain; filter: var(--lift); }
-    & > figure figcaption { left: var(--px, 0px); top: calc(var(--py, 0px) + var(--ph, 100%)); bottom: auto; translate: 0 -100%; width: var(--pw, 100%); } }
+    & p { max-width: 26em; font-size: clamp(20px, 1.7vw, 30px); line-height: 1.4; color: var(--paper); text-wrap: balance; }
+    & nav { gap: 20px; margin-top: 44px; & .btn { padding: 20px 52px; font-size: clamp(19px, 1.5vw, 24px); } }
+  }
+  /* on both heroes the logo's letters are windows onto the photo behind them, brightened: its own white not drawn */
+  :is(.hero .logo, header#lunigiana .logo img) { object-position: -200vw 0; background: rgba(255,255,255,.12);
+    mask: url(img/logotipo-bianco-b.svg) center / contain no-repeat; backdrop-filter: brightness(2.2) saturate(1.4); }
   .menu-btn { top: max(28px, env(safe-area-inset-top)); right: 40px; }
   .chapter { display: block; top: max(28px, env(safe-area-inset-top)); }
+  .menu { inset: max(28px, env(safe-area-inset-top)) 98px auto auto; max-height: calc(100dvh - 56px); } /* where the chapter was */
   main > section :is(p, figcaption, button > span) { hyphens: manual; }
   .prose a { overflow-wrap: normal; &.nowrap { white-space: nowrap; } }
-  footer { text-align: center; & > div { grid-template-columns: 1fr 1fr; gap: 32px; } & .footer-logo { width: 160px; margin: auto; } }
+  footer { padding: 48px 40px 24px; font-size: 15px;
+    & > div { grid-template-columns: 1fr 1fr; gap: 32px; } & > p { font-size: 13px; } }
   .lightbox { & p { text-align: center; } & img { max-width: calc(100vw - 160px); max-height: calc(100dvh - 120px); } & iframe { width: min(1100px, 100vw - 160px); }
     & :is(.prev, .next) { top: 50%; bottom: auto; translate: 0 -50%; } & .prev { left: 20px; } & .next { right: 20px; } }
 
@@ -301,7 +332,7 @@ footer { padding: 52px 24px 28px; background: var(--navy); color: rgb(250 246 23
     & > :first-child { align-self: center; max-width: none; margin: 0; padding: 64px var(--gap) 64px var(--gut); container-type: inline-size; }
     &:nth-of-type(even) > :first-child { order: 2; padding-inline: var(--gap) var(--gut); }
     &:not(#faq) > :not(:first-child) { position: relative; margin-inline: 0; overflow: hidden; contain: size; }
-    &:nth-of-type(odd) > :first-child .prose { color: var(--muted); } }
+  }
   main > section > :first-child {
     & h2 { margin-bottom: 22px; font-size: min(clamp(44px, 3.8vw, 60px), 100cqi / 10.6); font-weight: 600; line-height: round(1.18em, 1px); letter-spacing: -.025em; white-space: nowrap; }
     & .prose { font-size: 22px; line-height: 35px; & p + p { margin-top: 16px; } } }
@@ -309,68 +340,64 @@ footer { padding: 52px 24px 28px; background: var(--navy); color: rgb(250 246 23
   section#lunigiana h2 { font-size: clamp(44px, 3.8vw, 60px); white-space: normal; }
   /* questions: the whole right half white, as tall as the other sections, the questions centred top to bottom */
   #faq { & > .faq-list { display: flex; flex-direction: column; justify-content: center; margin: 0; border: 0; }
-    & details { padding-inline: 0; background: none; &:first-child { border-top: 3px solid var(--paper); } }
-    & .faq-list { background: #fff; }
+    & details { padding-inline: 0; }
     & summary { padding-inline: var(--gap) var(--gut); line-height: 28px; }
     & details p { padding-inline: calc(var(--gap) + 36px) var(--gut); line-height: 31px; } }
-  /* Chi siamo's photos reach 2px under the next section, drawn over them: the seam is always photo, never a hairline */
-  #progetto > .rail-wrap { margin-bottom: -2px; }
-  #progetto + section { position: relative; z-index: 1; }
-  /* the three videos as one wall (the first across the top, two below), as large as fits, on the first video's blurred thumbnail */
-  #video { & > .rail-wrap { display: grid; place-items: center; isolation: isolate; container-type: size; background: #1b1a17;
-      &::before { content: ""; position: absolute; inset: -60px; z-index: -1; background: var(--bg) center / cover; filter: blur(36px) brightness(.72) saturate(1.15); } }
-    & .rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; width: min(100cqw - 64px, (100cqh - 88px) * 32 / 27); height: auto; align-items: start; overflow: visible; }
+  /* the three videos as one wall across its half, no gaps (the first across the top, two below), in the middle of a
+     black half as tall as the other sections */
+  /* the wall whole: the section grows to fit it when the words need less room */
+  main > section#video > .rail-wrap { display: grid; align-content: center; contain: none; background: #000; }
+  #video {
+    & .rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; height: auto; align-items: start; overflow: visible; }
     & .rail > * { height: auto; }
     & .rail > :first-child { grid-column: 1 / -1; }
-    & iframe { box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.25); }
     & .rail-nav { display: none; } }
-  /* the Pontremoli page's hero: the full height of the screen, the photo whole in the left half, the words on navy at the right */
-  header#lunigiana { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; padding: 0;
-    & > div { align-self: center; max-width: none; padding: 120px var(--gut) 96px var(--gap); text-shadow: none; }
+  /* the Pontremoli page's hero, like the home page's: the words on the right half of the photo */
+  header#lunigiana {
+    & > div { grid-column: 2; align-self: center; max-width: none; padding: 120px var(--gut) 96px var(--gap); }
     & .logo { position: static; display: block; width: clamp(180px, 15vw, 240px); margin-bottom: 48px; }
-    & > figure { position: relative; inset: auto; z-index: auto; order: -1; contain: size; &::after { display: none; } }
-    & > figure img { aspect-ratio: auto; object-fit: contain; filter: var(--lift); }
-    & > figure figcaption { left: var(--px, 0px); top: calc(var(--py, 0px) + var(--ph, 100%)); bottom: auto; translate: 0 -100%; width: var(--pw, 100%); padding: 0 14px 12px; } }
-  main > :is(section, header) > figure img { height: 100%; aspect-ratio: auto; object-fit: contain; filter: var(--lift); }
+    & > figure img { filter: brightness(1.1) contrast(1.06) saturate(1.22); } }
+  /* a section's photo as wide as its half, at the top of it: the section as tall as the photo or the words, whichever needs
+     more; only where the words need more does the photo's blurred copy fill the rest, below it */
+  main > section:not(#faq) > :is(figure:has(img), .gallery) { contain: none; }
+  .gallery { display: grid; }
+
+  /* the letter whole: its half as tall as it needs, never less than a comfortable sheet */
+  main > section#unisciti { min-height: max(var(--half), 760px); & > form { contain: none; overflow: visible; } }
+  /* stories and press fill their half, scrolling down inside it */
+  .list { height: 100%; max-height: none; gap: 18px; padding: 28px 32px 40px; & > li { padding: 26px 30px 28px; font-size: 18px; } }
+  .scroller > .count { right: 24px; bottom: 24px; }
+  #clips a { padding: 22px 32px 24px; font-size: 18px; }
   #calendar { height: 100%; }
   #rete iframe { height: 100%; }
   #map { height: 100%; aspect-ratio: auto; }
-  .map-prompt { top: 14px; width: auto; max-width: none; font-size: 14px; white-space: nowrap; text-align: center; }
+  .map-prompt { top: 14px; width: auto; max-width: none; font-size: 14px; white-space: nowrap; }
 
   /* carousels fill their half; ‹ › in glass circles, side by side in the top corner nearer the middle of the screen */
-  .rail-wrap:has(img) { background: #1b1a17; }
   .rail { height: 100%; gap: 0; padding: 0; scroll-padding: 0; align-items: stretch;
-    & > * { flex-basis: 100%; height: 100%; }
-    & figure, & figure *, & button, & button * { cursor: zoom-in; }
-    & img { height: 100%; aspect-ratio: auto; } }
+    & > * { flex-basis: 100%; height: 100%; } }
   .rail-nav { display: flex; gap: 8px; position: absolute; z-index: 3; top: 20px; left: 20px; :nth-of-type(even) > * > & { left: auto; right: 20px; } }
   .rail-btn { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
     & svg { width: 22px; height: 22px; stroke-width: 2.2; }
     &:disabled { opacity: .4; cursor: default; } }
-
-  #gallery { align-items: stretch;
-    & button { height: 100%; aspect-ratio: auto; }
-    & img { max-height: none; }
-    & span { padding: 18px 26px 20px; font-size: 18px; } }
-  #press .rail { display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, minmax(0, 1fr)); grid-auto-columns: calc((100% - 3px) / 2); gap: 3px; background: var(--paper);
-    & > * { scroll-snap-stop: normal; }
-    & a { gap: 6px; padding: 18px 24px; line-height: 1.45; }
-    & b { align-items: baseline; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: var(--text); } }
-  .rail > article { aspect-ratio: auto; overflow: auto; padding: 56px clamp(40px, 5vw, 80px); font-size: 18px; line-height: 1.65;
-    & h3 { margin-bottom: 16px; font-size: clamp(26px, 2.2vw, 34px); } }
 
   /* the letter lies on a watercolour wash filling its half, Spedisci in its bottom corner beside the name and e-mail */
   #unisciti > form { display: flex; flex-direction: column; contain: none; padding: 24px; }
   .letter { flex: 1; margin: 0; padding: 40px 48px; & textarea { min-height: calc(var(--lh) * 3); } }
   .send { position: absolute; right: 72px; bottom: 64px; margin: 0; }
 }
-@media (1024px <= width < 1440px) {
+/* a narrow half: the address in smaller type beside a smaller stamp, Spedisci under the letter rather than over the name */
+@media (768px <= width < 1200px) {
+  .letter { padding: 32px 28px; & address { font-size: .72em; } }
+  .franking { zoom: .74; }
+  .send { position: static; margin-top: 16px; } }
+@media (768px <= width < 1440px) {
   main > section > :first-child { padding-block: 56px; }
   main > section > :first-child .prose { font-size: 20px; line-height: 31px; & p + p { margin-top: 12px; } }
 }
 @media (width >= 1440px) { .letter { --lh: 38px; font-size: 24px; } }
-/* Wider than 1920px: the sections stop growing and sit in the middle; the navy bands still run edge to edge */
+/* Wider than 1920px: the sections stop growing and sit in the middle; their bands still run edge to edge */
 @media (width > 1920px) {
   main > section, header#lunigiana { max-width: 1920px; margin-inline: auto; }
-  main > section:nth-of-type(even), header#lunigiana { box-shadow: 0 0 0 100vmax var(--navy); clip-path: inset(0 -100vmax); }
+  main > section, header#lunigiana { box-shadow: 0 0 0 100vmax var(--band, var(--navy)); clip-path: inset(0 -100vmax); }
 }

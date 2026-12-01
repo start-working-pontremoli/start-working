@@ -24,8 +24,7 @@ const setLang = (l) => {
 };
 $$('[data-lang]').forEach((b) => (b.onclick = () => setLang(b.dataset.lang)));
 
-/* Menu: the button opens it, a click anywhere but the language switch closes it. The button steps aside while the page
-   scrolls and comes back 1 second after it stops, never while a finger is still on the screen */
+/* Menu: the button opens it, a click anywhere but the language switch closes it. The button stays on screen, scrolling or not */
 const menuBtn = $('#menu-btn'), menu = $('#menu');
 const toggleMenu = (open) => {
   menu.classList.toggle('open', open);
@@ -34,13 +33,9 @@ const toggleMenu = (open) => {
   document.body.style.overflow = open ? 'hidden' : '';
 };
 if (menuBtn) {
-  let still, touching = false;
-  const back = () => { clearTimeout(still); still = setTimeout(() => touching || menuBtn.classList.remove('away'), 1000); };
-  addEventListener('scroll', () => { menuBtn.classList.add('away'); back(); }, { passive: true });
-  addEventListener('touchstart', () => { touching = true; clearTimeout(still); }, { passive: true });
-  addEventListener('touchend', (e) => { touching = e.touches.length > 0; if (!touching && menuBtn.classList.contains('away')) back(); }, { passive: true });
   menuBtn.onclick = () => toggleMenu(!menu.classList.contains('open'));
   menu.onclick = (e) => e.target.closest('[data-lang]') || toggleMenu(false);
+  addEventListener('click', (e) => menu.classList.contains('open') && !e.target.closest('#menu, #menu-btn, #chapter') && toggleMenu(false)); // on two columns, a click beside the menu
   addEventListener('keydown', (e) => e.key === 'Escape' && toggleMenu(false));
 }
 
@@ -52,8 +47,8 @@ onLang.push(() => {
   if (cal && !cal.src.includes('hl=' + lang)) cal.src = cal.src.replace(/hl=\w+/, 'hl=' + lang);
 });
 
-/* The photo viewer: a click on a carousel's photo or video opens it full screen, with its caption. The buttons, ← →, a swipe
-   or a click on either half of the photo step through that carousel; a click anywhere else closes */
+/* The photo viewer: a click on a photo opens it full screen, with its caption. The buttons, ← →, a swipe or a click on either
+   half of the photo step through its photos; a click anywhere else closes */
 const box = $('#lightbox');
 if (box) {
   const img = $('img', box);
@@ -64,14 +59,18 @@ if (box) {
     const card = shots[shot], pic = $('img', card), film = $('iframe', card);
     img.hidden = !pic;
     dropFilm();
-    if (pic) Object.assign(img, { src: pic.src, alt: pic.alt });
+    if (pic) Object.assign(img, { src: pic.currentSrc || pic.src, alt: pic.alt }); // the photo of the shape on screen
     else img.after(make('iframe', { src: film.src, title: film.title, allow: 'autoplay; fullscreen', allowFullscreen: true }));
     $('p', box).innerHTML = $(':scope > figcaption, :scope > span', card)?.innerHTML || '';
   };
-  $$('.rail').forEach((rail) => {
-    const cards = $$(':scope > figure, :scope > li > button', rail);
-    cards.forEach((c, i) => c.addEventListener('click', (e) => { if (!e.target.closest('a')) { shots = cards; view(i); box.showModal(); } }));
-  });
+  // a section's photo opens alone; the gallery's one photo opens all of the gallery's (no arrows for a single photo)
+  const open = (cards) => (e) => { if (!e.target.closest('a')) { shots = cards; box.classList.toggle('single', cards.length < 2); view(0); box.showModal(); } };
+  $$('main > section > figure:has(img)').forEach((c) => c.addEventListener('click', open([c])));
+  const gallery = $$('.gallery > figure');
+  if (gallery[0]) {
+    gallery[0].addEventListener('click', open(gallery));
+    if (gallery.length > 1) gallery[0].dataset.more = gallery.length - 1; // +N on it: how many more open with it
+  }
   for (const [cls, d, onclick] of [['prev', 'M15 5l-7 7 7 7', () => view(shot - 1)], ['next', 'M9 5l7 7-7 7', () => view(shot + 1)], ['close', 'M6 6l12 12M18 6L6 18', () => box.close()]])
     Object.assign($('.' + cls, box), { innerHTML: icon(d, 1.5), onclick });
   box.onclose = dropFilm;
@@ -101,7 +100,7 @@ if (map) {
       btn('prev', T('Paese precedente', 'Previous country'), 'M19 12H5M11 6l-6 6 6 6', () => pin(list.at(i - 1), true)),
       btn('next', T('Paese successivo', 'Next country'), 'M5 12h14M13 6l6 6-6 6', () => pin(list[(i + 1) % list.length], true)),
       btn('close', T('Chiudi'), 'M6 6l12 12M18 6L6 18', () => pin(null)));
-    names.append(...[...g].sort((a, b) => a.city.localeCompare(b.city) || a.n.localeCompare(b.n)).map((p) => make('p', { textContent: `${p.n}, ${p.a} · ${p.city}` })));
+    names.append(...[...g].sort((a, b) => a.city.localeCompare(b.city) || a.n.localeCompare(b.n)).map((p) => make('p', { textContent: [[p.n, p.a].filter(Boolean).join(', '), p.city].filter(Boolean).join(' · ') })));
     tip.replaceChildren(bar, names);
   };
   const showPrompt = () => prompt.classList.toggle('gone', !!pinned || Date.now() < busyUntil);
@@ -255,7 +254,26 @@ addEventListener('keydown', (e) => {
   hoverStep(side(e));
 });
 
-/* Beside the menu button, the name of the chapter on screen (from the menu); a click scrolls back to that chapter's start */
+/* Stories and press: +N on the box, how many cards are still below it (or, where they run sideways, to its right); a click
+   scrolls on by most of a box. At the end it goes */
+$$('.scroller').forEach((box) => {
+  const list = $('.list', box), across = () => getComputedStyle(list).flexDirection === 'row';
+  const btn = make('button', { className: 'count', onclick: () => list.scrollBy(across() ? { left: list.clientWidth * 0.8, behavior: 'smooth' } : { top: list.clientHeight * 0.8, behavior: 'smooth' }) });
+  box.append(btn);
+  const mark = () => {
+    const r = list.getBoundingClientRect(), x = across(), end = (x ? r.right : r.bottom) - 40;
+    const n = [...list.children].filter((li) => li.getBoundingClientRect()[x ? 'left' : 'top'] > end).length;
+    btn.textContent = '+' + n;
+    btn.ariaLabel = T('Mostra altri', 'Show more');
+    btn.hidden = !n;
+  };
+  list.addEventListener('scroll', mark, { passive: true });
+  addEventListener('resize', mark);
+  onLang.push(mark);
+  mark();
+});
+
+/* Beside the menu button, the name of the chapter on screen (from the menu, where it is marked); a click opens the menu */
 const chapter = $('#chapter');
 if (chapter) {
   let here = null;
@@ -263,54 +281,29 @@ if (chapter) {
     const a = here && $$('#menu a').find((l) => l.hash === '#' + here.id);
     chapter.textContent = a ? a.textContent : '';
     chapter.hidden = !a;
+    $$('#menu a').forEach((l) => l.toggleAttribute('aria-current', l === a));
   };
   const io = new IntersectionObserver((es) => { es.forEach((e) => e.isIntersecting && (here = e.target)); show(); }, { rootMargin: '-40% 0px -59% 0px' });
   $$('.hero, header#lunigiana, main > section').forEach((s) => io.observe(s)); // the heroes have no chapter: the pill hides there
   onLang.push(show);
-  chapter.onclick = () => here?.scrollIntoView({ behavior: 'smooth' });
+  chapter.onclick = () => toggleMenu(true);
 }
 
 /* Every photo: its address for the blurred copy behind it (--bg), and where it sits in its frame once fitted whole (--px/--py,
    --pw/--ph), so a credit can lie on the photo itself */
 const place = (img) => {
   if (!img.naturalWidth) return;
-  const cw = img.clientWidth, ch = img.clientHeight, ar = img.naturalWidth / img.naturalHeight, s = img.parentElement.style;
+  const cw = img.clientWidth, ch = img.clientHeight, ar = img.naturalWidth / img.naturalHeight, s = img.closest('figure').style;
   let w = cw, h = cw / ar;
-  if (h > ch) { h = ch; w = ch * ar; }
+  if (getComputedStyle(img).objectFit === 'cover') h = ch; // cropped to fill its frame: the photo is the frame
+  else if (h > ch) { h = ch; w = ch * ar; }
+  s.setProperty('--bg', `url("${img.currentSrc || img.getAttribute('src')}")`); // the photo of the shape on screen
   Object.entries({ pw: w, ph: h, px: img.offsetLeft + (cw - w) / 2, py: img.offsetTop + (ch - h) / 2 }).forEach(([k, v]) => s.setProperty('--' + k, v + 'px'));
 };
-// Stories: the photo at the top of the frame, whole, as large as leaves room under it for the quote across the full width; the
-// rest of the frame below is the quote's black. On one column the photo never gets narrower than 4/5 of the frame: the frame grows
-const story = (card) => {
-  const img = $('img', card), quote = $('span', card), ar = img.naturalWidth / img.naturalHeight, W = card.clientWidth;
-  if (!ar) return;
-  card.style.height = '';
-  quote.style.flex = 'none'; // its own height, before it stretches to fill
-  const H = card.clientHeight, qh = quote.offsetHeight, min = matchMedia('(min-width: 1024px)').matches ? 0 : W * .8;
-  const w = Math.max(min, Math.min(W, (H - qh) * ar));
-  img.style.width = w + 'px';
-  quote.style.flex = '';
-  if (w / ar + qh > H) card.style.height = Math.ceil(w / ar + qh) + 'px';
-};
-const ro = new ResizeObserver((es) => es.forEach((e) => (e.target.matches('img') ? place : story)(e.target)));
-$$(':is(main, .hero) :is(figure, #gallery button) > img').forEach((img) => {
-  const card = img.parentElement, fit = () => (card.matches('button') ? story(card) : place(img));
-  card.style.setProperty('--bg', `url("${img.getAttribute('src')}")`);
-  ro.observe(card.matches('button') ? card : img);
-  img.addEventListener('load', fit);
-  fit();
+const ro = new ResizeObserver((es) => es.forEach((e) => place(e.target)));
+$$(':is(main, .hero) figure img').forEach((img) => {
+  img.closest('figure').style.setProperty('--bg', `url("${img.getAttribute('src')}")`);
+  ro.observe(img);
+  img.addEventListener('load', () => place(img));
+  place(img);
 });
-document.fonts?.ready.then(() => $$('#gallery button').forEach(story));
-
-/* Desktop: every section as tall as the tallest, so one whose words need more room doesn't stand out. Whole pixels: no hairlines */
-const secs = $$('main > section'), wide = matchMedia('(min-width: 1024px)');
-const even = () => {
-  secs.forEach((s) => (s.style.minHeight = ''));
-  const h = wide.matches && Math.ceil(Math.max(...secs.map((s) => s.getBoundingClientRect().height)));
-  if (h > 0) secs.forEach((s) => (s.style.minHeight = h + 'px'));
-};
-even();
-addEventListener('resize', even);
-addEventListener('load', even);
-document.fonts?.ready.then(even);
-onLang.push(even); // the other language may need more or less room
